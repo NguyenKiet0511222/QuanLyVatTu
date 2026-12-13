@@ -9,7 +9,6 @@ import {
   HistoryOutlined,
   IdcardOutlined,
   LogoutOutlined,
-  SafetyCertificateOutlined,
 } from "@ant-design/icons";
 import { message } from "antd";
 
@@ -21,19 +20,37 @@ export default function Sidebar() {
 
   const mainMenu = [
     { path: "/", label: "Tổng quan & Thống kê", icon: <DashboardOutlined /> },
-    { path: "/rooms", label: "Quản lý phòng học", icon: <BankOutlined /> },
-    { path: "/devices", label: "Quản lý thiết bị", icon: <DesktopOutlined /> },
-    { path: "/borrows", label: "Mượn & Trả thiết bị", icon: <SwapOutlined /> },
-    { path: "/maintenance", label: "Bảo trì & Báo lỗi", icon: <ToolOutlined /> },
+    {
+      path: "/rooms",
+      label: userRole === "ADMIN" ? "Quản lý phòng học" : "Tra cứu phòng học",
+      icon: <BankOutlined />,
+    },
+    {
+      path: "/devices",
+      label: userRole === "ADMIN" ? "Quản lý thiết bị" : "Danh mục thiết bị",
+      icon: <DesktopOutlined />,
+    },
+    {
+      path: "/borrows",
+      label: userRole === "ADMIN" ? "Mượn & Trả thiết bị" : "Đăng ký mượn thiết bị",
+      icon: <SwapOutlined />,
+    },
+    {
+      path: "/maintenance",
+      label: userRole === "ADMIN" ? "Bảo trì & Báo lỗi" : "Báo lỗi thiết bị",
+      icon: <ToolOutlined />,
+    },
   ];
 
   const systemMenu = [
-    { path: "/employees", label: "Tài khoản người dùng", icon: <TeamOutlined /> },
+    { path: "/employees", label: "Tài khoản người dùng", icon: <TeamOutlined />, adminOnly: true },
     { path: "/activity-logs", label: "Lịch sử thao tác", icon: <HistoryOutlined />, adminOnly: true },
     { path: "/profile", label: "Hồ sơ cá nhân", icon: <IdcardOutlined /> },
   ];
 
   const handleLogout = () => {
+    document.documentElement.setAttribute("data-theme", "light");
+    localStorage.setItem("theme", "light");
     localStorage.removeItem("user");
     message.success("Đã đăng xuất khỏi hệ thống");
     navigate("/login");
@@ -42,13 +59,27 @@ export default function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-logo">
-        <div className="logo-icon">
-          <SafetyCertificateOutlined />
-        </div>
+        <div className="logo-icon">🛡️</div>
         <div>
           <h2>QUẢN LÝ VẬT TƯ</h2>
-          <span style={{ fontSize: 11.5, color: "#94a3b8", display: "block", marginTop: 2 }}>
-            Thiết bị & Phòng học
+          <div style={{ fontSize: 11.5, color: "#94a3b8" }}>Thiết bị & Phòng học</div>
+          <span
+            style={{
+              display: "inline-block",
+              marginTop: 6,
+              padding: "2px 8px",
+              borderRadius: 6,
+              fontSize: 10.5,
+              fontWeight: 700,
+              background: userRole === "ADMIN" ? "rgba(245, 158, 11, 0.2)" : "rgba(16, 185, 129, 0.2)",
+              color: userRole === "ADMIN" ? "#fbbf24" : "#34d399",
+              border:
+                userRole === "ADMIN"
+                  ? "1px solid rgba(245, 158, 11, 0.4)"
+                  : "1px solid rgba(16, 185, 129, 0.4)",
+            }}
+          >
+            {userRole === "ADMIN" ? "★ CÁN BỘ QUẢN LÝ" : "● GIẢNG VIÊN / NHÂN VIÊN"}
           </span>
         </div>
       </div>
@@ -67,7 +98,7 @@ export default function Sidebar() {
         ))}
 
         <div className="sidebar-section-title" style={{ marginTop: 12 }}>
-          Quản trị & Hệ thống
+          {userRole === "ADMIN" ? "Quản trị & Hệ thống" : "Tài khoản cá nhân"}
         </div>
         {systemMenu
           .filter((item) => !item.adminOnly || userRole === "ADMIN")
@@ -108,7 +139,13 @@ export default function Sidebar() {
             >
               {user.hoTen || user.tenDangNhap || "Người dùng"}
             </div>
-            <div style={{ fontSize: 11, color: userRole === "ADMIN" ? "#fbbf24" : "#38bdf8", fontWeight: 600 }}>
+            <div
+              style={{
+                fontSize: 11,
+                color: userRole === "ADMIN" ? "#fbbf24" : "#34d399",
+                fontWeight: 600,
+              }}
+            >
               {userRole === "ADMIN" ? "● Cán bộ Quản lý (ADMIN)" : "● Giảng viên / Người dùng"}
             </div>
           </div>

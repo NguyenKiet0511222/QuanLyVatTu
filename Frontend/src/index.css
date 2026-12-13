@@ -23,6 +23,18 @@
   --shadow-hover: 0 12px 28px -4px rgba(15, 23, 42, 0.1), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
   --transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
 }
+[data-theme="dark"] {
+  --bg-main: #0b1120;
+  --bg-card: #1e293b;
+  --bg-header: rgba(15, 23, 42, 0.88);
+  --bg-input: #0f172a;
+  --border: #334155;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+  --shadow-hover: 0 12px 28px -4px rgba(0, 0, 0, 0.6);
+}
 
 * {
   margin: 0;
@@ -1001,4 +1013,31 @@ body {
 
 .bar-chart-rect:hover {
   opacity: 0.85;
+}
+/* Đồng bộ Dark Mode cho các thành phần Ant Design */
+/* Đồng bộ Dark Mode cho các thành phần Ant Design */
+[data-theme="dark"] .ant-table,
+[data-theme="dark"] .ant-table-thead > tr > th,
+[data-theme="dark"] .ant-table-tbody > tr > td,
+[data-theme="dark"] .ant-input-affix-wrapper,
+[data-theme="dark"] .ant-select-selector,
+[data-theme="dark"] .ant-picker,
+[data-theme="dark"] .ant-modal-content,
+[data-theme="dark"] .ant-modal-header {
+  background-color: var(--bg-card) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border) !important;
+}
+
+[data-theme="dark"] .ant-input {
+  background-color: transparent !important;
+  color: var(--text-primary) !important;
+}
+
+[data-theme="dark"] .ant-input::placeholder {
+  color: var(--text-muted) !important;
+}
+
+[data-theme="dark"] .ant-table-tbody > tr:hover > td {
+  background-color: #273549 !important;
 }

@@ -41,3 +41,8 @@ Backend/.idea/
 .env.local
 .env.*.local
 
+# Office temporary lock files & archives
+~$*
+*.rar
+
+

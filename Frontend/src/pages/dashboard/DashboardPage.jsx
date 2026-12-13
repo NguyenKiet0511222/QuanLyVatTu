@@ -224,7 +224,7 @@ export default function DashboardPage() {
     <div className="slide-up">
       <div className="page-header">
         <div>
-          <h1>Thống kê & Tổng quan hệ thống (US11.1 & US11.2)</h1>
+          <h1>Thống kê & Tổng quan hệ thống </h1>
           <p className="page-header-sub">
             Chào mừng trở lại, <b>{user.hoTen || user.tenDangNhap}</b>! Dưới đây là số liệu tài sản
             và hoạt động mượn trả theo thời gian thực.
@@ -493,7 +493,7 @@ export default function DashboardPage() {
         {userRole === "ADMIN" && (
           <div className="chart-card" style={{ borderTop: "4px solid var(--primary)" }}>
             <div className="chart-header">
-              <h3 className="chart-title">📑 Xuất báo cáo mượn trả (US11.2)</h3>
+              <h3 className="chart-title">📑 Xuất báo cáo mượn trả </h3>
               <p className="chart-subtitle">
                 Trích xuất báo cáo tần suất mượn trả thiết bị theo khoảng thời gian
               </p>

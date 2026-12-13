@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Form, Input, Button, Checkbox, message, Tabs, Alert, Divider, Tag } from "antd";
+import { Form, Input, Button, Checkbox, message, Tabs, Alert } from "antd";
 import {
   UserOutlined,
   LockOutlined,
@@ -122,9 +122,6 @@ export default function LoginPage() {
     }
   };
 
-  const fillDemoAccount = (u, p) => {
-    loginForm.setFieldsValue({ username: u, password: p });
-  };
 
   return (
     <div className="login-page">
@@ -227,26 +224,6 @@ export default function LoginPage() {
                 ĐĂNG NHẬP HỆ THỐNG
               </Button>
             </Form>
-
-            <Divider style={{ margin: "20px 0 12px", fontSize: 12, color: "#94a3b8" }}>
-              Điền nhanh tài khoản kiểm thử
-            </Divider>
-            <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
-              <Tag
-                color="indigo"
-                style={{ cursor: "pointer", padding: "4px 10px", borderRadius: 6 }}
-                onClick={() => fillDemoAccount("admin", "123456")}
-              >
-                🔑 Cán bộ Quản lý: <b>admin / 123456</b>
-              </Tag>
-              <Tag
-                color="cyan"
-                style={{ cursor: "pointer", padding: "4px 10px", borderRadius: 6 }}
-                onClick={() => fillDemoAccount("staff1", "123456")}
-              >
-                👤 Giảng viên: <b>staff1 / 123456</b>
-              </Tag>
-            </div>
           </>
         )}
 

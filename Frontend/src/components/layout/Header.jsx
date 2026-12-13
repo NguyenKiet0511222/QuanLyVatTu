@@ -11,6 +11,8 @@ import {
   WarningOutlined,
   SwapOutlined,
   InfoCircleOutlined,
+  SunOutlined,
+  MoonOutlined,
 } from "@ant-design/icons";
 import notificationApi from "../../api/notificationApi";
 
@@ -22,6 +24,12 @@ export default function Header() {
   const [notifications, setNotifications] = useState([]);
   const [notifOpen, setNotifOpen] = useState(false);
   const [quickSearch, setQuickSearch] = useState("");
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("theme") === "dark");
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", darkMode ? "dark" : "light");
+    localStorage.setItem("theme", darkMode ? "dark" : "light");
+  }, [darkMode]);
 
   useEffect(() => {
     fetchNotifications();
@@ -72,10 +80,13 @@ export default function Header() {
   };
 
   const handleLogout = () => {
+    document.documentElement.setAttribute("data-theme", "light");
+    localStorage.setItem("theme", "light");
     localStorage.removeItem("user");
     message.success("Đã đăng xuất");
     navigate("/login");
   };
+
 
   const handleQuickSearchKey = (e) => {
     if (e.key === "Enter" && quickSearch.trim()) {
@@ -211,6 +222,14 @@ export default function Header() {
       </div>
 
       <div className="header-actions">
+        <button
+          className="header-btn"
+          onClick={() => setDarkMode(!darkMode)}
+          title={darkMode ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối"}
+        >
+          {darkMode ? <SunOutlined /> : <MoonOutlined />}
+        </button>
+
         <Popover
           content={notifContent}
           trigger="click"
@@ -235,7 +254,7 @@ export default function Header() {
               padding: "5px 10px",
               borderRadius: 10,
               border: "1px solid var(--border)",
-              background: "#f8fafc",
+              background: "var(--bg-input)",
             }}
           >
             <div style={{ textAlign: "right" }}>

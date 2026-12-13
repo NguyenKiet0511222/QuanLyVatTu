@@ -70,3 +70,16 @@ npm run dev
 ```
 *Giao diện người dùng chạy tại:* `http://localhost:5173` (hoặc cổng hiển thị trên terminal).
 
+---
+
+## 🔑 Tài khoản kiểm thử hệ thống
+
+Để phục vụ việc kiểm thử phân quyền trên từng vai trò, vui lòng sử dụng các tài khoản mặc định sau:
+
+| Vai trò | Tên đăng nhập | Mật khẩu | Quyền hạn chính |
+| :--- | :---: | :---: | :--- |
+| **Cán bộ Quản lý (`ADMIN`)** | `admin` | `123456` | Quản lý toàn bộ phòng học, thiết bị, duyệt/từ chối phiếu mượn trả, xử lý bảo trì, quản lý tài khoản người dùng, xem nhật ký thao tác và xuất báo cáo Excel/CSV. |
+| **Giảng viên / Nhân viên (`STAFF`)** | `staff1` | `123456` | Tra cứu danh mục phòng học và thiết bị, tạo phiếu đăng ký mượn thiết bị, gửi báo cáo sự cố/hỏng hóc và quản lý hồ sơ cá nhân. |
+
+> **Lưu ý:** Bạn cũng có thể tự tạo tài khoản mới với vai trò người dùng thông qua tab **Đăng ký tài khoản** ngay trên màn hình đăng nhập.
+

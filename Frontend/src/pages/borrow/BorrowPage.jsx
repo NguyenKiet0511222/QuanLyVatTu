@@ -868,7 +868,7 @@ export default function BorrowPage() {
 
       {/* Modal Xuất báo cáo mượn trả (US11.2) */}
       <Modal
-        title="📊 Xuất báo cáo mượn trả thiết bị (US11.2)"
+        title="📊 Xuất báo cáo mượn trả thiết bị "
         open={isReportOpen}
         onCancel={() => setIsReportOpen(false)}
         onOk={handleExportReport}
