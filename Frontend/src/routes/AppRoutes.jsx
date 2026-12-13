@@ -9,9 +9,12 @@ import RoomPage from "../pages/rooms/RoomPage";
 import ActivityLogPage from "../pages/activity/ActivityLogPage";
 import LoginPage from "../pages/auth/LoginPage";
 import ProfilePage from "../pages/auth/ProfilePage";
+import VersionV0Page from "../pages/versions/VersionV0Page";
+import VersionsPage from "../pages/versions/VersionsPage";
 import AuthGuard from "../components/auth/AuthGuard";
+import { VersionProvider } from "../context/VersionContext";
 
-export default function AppRoutes() {
+function VersionedAppRoutes() {
   const getUserRole = () => {
     try {
       const user = JSON.parse(localStorage.getItem("user") || "null");
@@ -23,34 +26,68 @@ export default function AppRoutes() {
 
   const userRole = getUserRole();
 
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
+  const renderVersionGroup = (prefix, verNum) => {
+    const p = (sub) => (prefix ? `${prefix}${sub}` : sub);
+    const defaultLand = verNum === 3 ? p("/") : p("/devices");
 
-        {/* Protected Routes */}
+    return (
+      <>
+        <Route path={p("/login")} element={<LoginPage />} />
         <Route element={<AuthGuard />}>
           <Route element={<MainLayout />}>
-            <Route path="/" element={<DashboardPage />} />
-            <Route path="/rooms" element={<RoomPage />} />
-            <Route path="/devices" element={<DevicePage />} />
-            <Route path="/borrows" element={<BorrowPage />} />
-            <Route path="/maintenance" element={<MaintenancePage />} />
-            <Route path="/profile" element={<ProfilePage />} />
+            {verNum >= 3 ? (
+              <Route path={prefix || "/"} element={<DashboardPage />} />
+            ) : (
+              <Route path={prefix} element={<Navigate to={defaultLand} replace />} />
+            )}
+            <Route path={p("/rooms")} element={<RoomPage />} />
+            <Route path={p("/devices")} element={<DevicePage />} />
+            <Route path={p("/borrows")} element={<BorrowPage />} />
+            <Route path={p("/versions")} element={<VersionsPage />} />
 
-            {/* Quản lý nhân sự & tài khoản người dùng */}
-            <Route path="/employees" element={<EmployeePage />} />
-
-            {/* Lịch sử thao tác chỉ cho ADMIN */}
-            <Route
-              path="/activity-logs"
-              element={userRole === "ADMIN" ? <ActivityLogPage /> : <Navigate to="/" />}
-            />
+            {verNum >= 2 && (
+              <>
+                <Route path={p("/maintenance")} element={<MaintenancePage />} />
+                <Route path={p("/profile")} element={<ProfilePage />} />
+                <Route path={p("/employees")} element={<EmployeePage />} />
+                <Route
+                  path={p("/activity-logs")}
+                  element={userRole === "ADMIN" ? <ActivityLogPage /> : <Navigate to={defaultLand} replace />}
+                />
+              </>
+            )}
           </Route>
         </Route>
+        {prefix && <Route path={`${prefix}/*`} element={<Navigate to={defaultLand} replace />} />}
+      </>
+    );
+  };
 
-        <Route path="*" element={<Navigate to="/" />} />
-      </Routes>
+  return (
+    <Routes>
+      {/* Phiên bản V0: Khởi tạo nền tảng */}
+      <Route path="/00" element={<VersionV0Page />} />
+      <Route path="/00/*" element={<Navigate to="/00" replace />} />
+
+      {/* Phiên bản V1.0, V2.0, V3.0 theo tiền tố URL */}
+      {renderVersionGroup("/01", 1)}
+      {renderVersionGroup("/02", 2)}
+      {renderVersionGroup("/03", 3)}
+
+      {/* Mặc định (V3.0 đầy đủ) */}
+      {renderVersionGroup("", 3)}
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+export default function AppRoutes() {
+  return (
+    <BrowserRouter>
+      <VersionProvider>
+        <VersionedAppRoutes />
+      </VersionProvider>
     </BrowserRouter>
   );
 }

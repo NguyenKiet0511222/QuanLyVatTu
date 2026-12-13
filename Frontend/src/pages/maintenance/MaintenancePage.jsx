@@ -27,8 +27,10 @@ import StatusBadge from "../../components/common/StatusBadge";
 import maintenanceApi from "../../api/maintenanceApi";
 import deviceApi from "../../api/deviceApi";
 import roomApi from "../../api/roomApi";
+import { useVersion } from "../../context/VersionContext";
 
 export default function MaintenancePage() {
+  const { versionNum } = useVersion();
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const isAdmin = user?.role?.toUpperCase() === "ADMIN";
 
@@ -371,9 +373,9 @@ export default function MaintenancePage() {
                       <Tag color="geekblue">{roomLabel}</Tag>
                     </td>
                     <td style={{ maxWidth: 260 }}>
-                      <div style={{ color: "#0f172a" }}>{i.description}</div>
+                      <div style={{ color: "var(--text-primary)" }}>{i.description}</div>
                       {i.ngayBaoLoi && (
-                        <div style={{ fontSize: 11.5, color: "#64748b", marginTop: 2 }}>
+                        <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 2 }}>
                           Ngày báo: {i.ngayBaoLoi}
                         </div>
                       )}
@@ -381,11 +383,11 @@ export default function MaintenancePage() {
                     <td style={{ maxWidth: 250 }}>
                       {i.noiDungSuaChua ? (
                         <div>
-                          <div style={{ color: "#0f172a", fontWeight: 500 }}>
+                          <div style={{ color: "var(--text-primary)", fontWeight: 500 }}>
                             {i.noiDungSuaChua}
                           </div>
                           {i.ngayBaoTri && (
-                            <div style={{ fontSize: 11.5, color: "#64748b" }}>
+                            <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
                               Cập nhật: {i.ngayBaoTri}
                             </div>
                           )}
@@ -412,7 +414,7 @@ export default function MaintenancePage() {
                           </button>
                         </Tooltip>
 
-                        {isAdmin && i.status !== "DONE" && (
+                        {versionNum >= 3 && isAdmin && i.status !== "DONE" && (
                           <Button
                             size="small"
                             icon={<EditOutlined />}
@@ -422,7 +424,7 @@ export default function MaintenancePage() {
                           </Button>
                         )}
 
-                        {isAdmin && i.status === "REPAIRED" && (
+                        {versionNum >= 3 && isAdmin && i.status === "REPAIRED" && (
                           <Button
                             size="small"
                             type="primary"
@@ -553,7 +555,7 @@ export default function MaintenancePage() {
             onFinish={handleSaveProgress}
             style={{ marginTop: 14 }}
           >
-            <p style={{ marginBottom: 14, color: "#475569" }}>
+            <p style={{ marginBottom: 14, color: "var(--text-secondary)" }}>
               Thiết bị: <b>{progressTarget.device?.name}</b> — Sự cố:{" "}
               <i>{progressTarget.description}</i>
             </p>
@@ -624,15 +626,15 @@ export default function MaintenancePage() {
               style={{
                 padding: 12,
                 borderRadius: 10,
-                background: "#f8fafc",
-                border: "1px solid #e2e8f0",
+                background: "var(--bg-input)",
+                border: "1px solid var(--border)",
                 marginBottom: 16,
               }}
             >
               <div>
                 Thiết bị: <b>{inspectTarget.device?.name}</b>
               </div>
-              <div style={{ marginTop: 4, fontSize: 13, color: "#475569" }}>
+              <div style={{ marginTop: 4, fontSize: 13, color: "var(--text-secondary)" }}>
                 Nội dung đã sửa chữa: <b>{inspectTarget.noiDungSuaChua || "Đã khắc phục lỗi"}</b>
               </div>
             </div>

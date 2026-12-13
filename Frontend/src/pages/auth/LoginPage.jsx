@@ -13,9 +13,11 @@ import {
   ArrowLeftOutlined,
 } from "@ant-design/icons";
 import authApi from "../../api/authApi";
+import { useVersion } from "../../context/VersionContext";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { versionNum, toPath } = useVersion();
   const [mode, setMode] = useState("LOGIN"); // LOGIN | REGISTER | FORGOT | RESET
   const [loading, setLoading] = useState(false);
   const [loginForm] = Form.useForm();
@@ -35,7 +37,7 @@ export default function LoginPage() {
       if (res.success) {
         message.success("Đăng nhập thành công!");
         localStorage.setItem("user", JSON.stringify(res.data));
-        navigate("/");
+        navigate(versionNum >= 3 ? toPath("/") : toPath("/devices"));
       } else {
         message.error(res.message || "Email hoặc mật khẩu không chính xác!");
       }
@@ -62,7 +64,7 @@ export default function LoginPage() {
       if (res.success) {
         message.success("Đăng ký tài khoản thành công!");
         localStorage.setItem("user", JSON.stringify(res.data));
-        navigate("/");
+        navigate(versionNum >= 3 ? toPath("/") : toPath("/devices"));
       } else {
         message.error(res.message || "Đăng ký không thành công");
       }
@@ -203,13 +205,15 @@ export default function LoginPage() {
                 <Form.Item name="remember" valuePropName="checked" noStyle>
                   <Checkbox style={{ fontSize: 13 }}>Duy trì đăng nhập</Checkbox>
                 </Form.Item>
-                <Button
-                  type="link"
-                  style={{ padding: 0, fontSize: 13, fontWeight: 600 }}
-                  onClick={() => setMode("FORGOT")}
-                >
-                  Quên mật khẩu?
-                </Button>
+                {versionNum >= 3 && (
+                  <Button
+                    type="link"
+                    style={{ padding: 0, fontSize: 13, fontWeight: 600 }}
+                    onClick={() => setMode("FORGOT")}
+                  >
+                    Quên mật khẩu?
+                  </Button>
+                )}
               </div>
 
               <Button
@@ -328,7 +332,7 @@ export default function LoginPage() {
               Quay lại đăng nhập
             </Button>
             <h3 style={{ fontSize: 17, fontWeight: 700, marginBottom: 6 }}>Khôi phục mật khẩu</h3>
-            <p style={{ fontSize: 13, color: "#64748b", marginBottom: 18 }}>
+            <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 18 }}>
               Nhập địa chỉ email đã đăng ký tài khoản để nhận mã xác thực đặt lại mật khẩu.
             </p>
             <Form form={forgotForm} layout="vertical" onFinish={onForgotFinish} size="large">

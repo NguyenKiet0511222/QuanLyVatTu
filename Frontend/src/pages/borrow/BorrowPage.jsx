@@ -28,8 +28,10 @@ import StatusBadge from "../../components/common/StatusBadge";
 import borrowApi from "../../api/borrowApi";
 import deviceApi from "../../api/deviceApi";
 import roomApi from "../../api/roomApi";
+import { useVersion } from "../../context/VersionContext";
 
 export default function BorrowPage() {
+  const { versionNum } = useVersion();
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const isAdmin = user?.role?.toUpperCase() === "ADMIN";
   const currentUserName = user?.hoTen || user?.tenDangNhap || "";
@@ -334,7 +336,7 @@ export default function BorrowPage() {
           </p>
         </div>
         <div style={{ display: "flex", gap: 10 }}>
-          {isAdmin && (
+          {versionNum >= 3 && isAdmin && (
             <Button
               size="large"
               icon={<FileExcelOutlined />}
@@ -364,17 +366,19 @@ export default function BorrowPage() {
       </div>
 
       <div className="table-card">
-        <div style={{ padding: "0 22px", borderBottom: "1px solid var(--border)" }}>
-          <Tabs
-            activeKey={viewTab}
-            onChange={setViewTab}
-            items={[
-              { key: "ALL", label: `Tất cả phiếu mượn (${borrows.length})` },
-              { key: "MY_BORROWS", label: "Phiếu mượn của tôi (US8.4)" },
-            ]}
-            style={{ marginBottom: -1 }}
-          />
-        </div>
+        {versionNum >= 2 && (
+          <div style={{ padding: "0 22px", borderBottom: "1px solid var(--border)" }}>
+            <Tabs
+              activeKey={viewTab}
+              onChange={setViewTab}
+              items={[
+                { key: "ALL", label: `Tất cả phiếu mượn (${borrows.length})` },
+                { key: "MY_BORROWS", label: "Phiếu mượn của tôi" },
+              ]}
+              style={{ marginBottom: -1 }}
+            />
+          </div>
+        )}
 
         <div className="table-toolbar">
           <div className="table-toolbar-left">
@@ -443,7 +447,7 @@ export default function BorrowPage() {
                           fontFamily: "monospace",
                           fontWeight: 700,
                           color: "var(--primary)",
-                          background: "#eef2ff",
+                          background: "var(--primary-light)",
                           padding: "3px 8px",
                           borderRadius: 6,
                         }}
@@ -460,9 +464,9 @@ export default function BorrowPage() {
                       </div>
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, color: "#0f172a" }}>{b.itemBorrowed}</div>
+                      <div style={{ fontWeight: 600, color: "var(--text-primary)" }}>{b.itemBorrowed}</div>
                       {b.mucDich && (
-                        <div style={{ fontSize: 12, color: "#64748b" }}>Mục đích: {b.mucDich}</div>
+                        <div style={{ fontSize: 12, color: "var(--text-muted)" }}>Mục đích: {b.mucDich}</div>
                       )}
                     </td>
                     <td>
@@ -481,18 +485,20 @@ export default function BorrowPage() {
                     <td>
                       <StatusBadge status={b.status} context="borrow" />
                       {b.status === "RETURNED" && b.tinhTrangKhiTra && (
-                        <div style={{ fontSize: 11.5, color: "#475569", marginTop: 4 }}>
+                        <div style={{ fontSize: 11.5, color: "var(--text-secondary)", marginTop: 4 }}>
                           Tình trạng trả: <b>{b.tinhTrangKhiTra}</b>
                         </div>
                       )}
                     </td>
                     <td>
                       <div className="action-btns">
-                        <Tooltip title="Xem chi tiết tiến độ phiếu mượn (US8.4)">
-                          <button className="action-btn" onClick={() => setDetailTarget(b)}>
-                            <EyeOutlined />
-                          </button>
-                        </Tooltip>
+                        {versionNum >= 2 && (
+                          <Tooltip title="Xem chi tiết tiến độ phiếu mượn">
+                            <button className="action-btn" onClick={() => setDetailTarget(b)}>
+                              <EyeOutlined />
+                            </button>
+                          </Tooltip>
+                        )}
 
                         {/* US8.2: Duyệt / Từ chối phiếu mượn */}
                         {isAdmin && b.status === "PENDING" && (
@@ -732,7 +738,7 @@ export default function BorrowPage() {
 
       {/* Modal Thu thiết bị & Ghi nhận tình trạng sau mượn (US9.1 & US9.2) */}
       <Modal
-        title="✅ Thu thiết bị & Ghi nhận tình trạng sau mượn (US9.1 & US9.2)"
+        title={versionNum >= 2 ? "✅ Thu thiết bị & Ghi nhận tình trạng sau mượn" : "✅ Xác nhận thu hồi thiết bị"}
         open={!!returnTarget}
         onCancel={() => setReturnTarget(null)}
         onOk={() => returnForm.submit()}
@@ -746,36 +752,40 @@ export default function BorrowPage() {
             onFinish={handleConfirmReturn}
             style={{ marginTop: 12 }}
           >
-            <p style={{ marginBottom: 14, color: "#475569" }}>
+            <p style={{ marginBottom: 14, color: "var(--text-secondary)" }}>
               Tiếp nhận hoàn trả thiết bị <b>{returnTarget.itemBorrowed}</b> từ người mượn{" "}
               <b>{returnTarget.studentName}</b>.
             </p>
 
-            <Form.Item
-              name="tinhTrangKhiTra"
-              label="Tình trạng thiết bị sau khi trả"
-              rules={[{ required: true, message: "Vui lòng chọn tình trạng thiết bị!" }]}
-            >
-              <Select
-                size="large"
-                options={[
-                  { value: "Tốt", label: "Tốt (Hoạt động bình thường, nguyên vẹn)" },
-                  { value: "Hao mòn nhẹ", label: "Hao mòn nhẹ (Trầy xước nhỏ, vẫn sử dụng tốt)" },
-                  { value: "Hư hỏng", label: "Hư hỏng (Cần chuyển sang bảo trì / sửa chữa)" },
-                ]}
-              />
-            </Form.Item>
+            {versionNum >= 2 && (
+              <>
+                <Form.Item
+                  name="tinhTrangKhiTra"
+                  label="Tình trạng thiết bị sau khi trả"
+                  rules={[{ required: true, message: "Vui lòng chọn tình trạng thiết bị!" }]}
+                >
+                  <Select
+                    size="large"
+                    options={[
+                      { value: "Tốt", label: "Tốt (Hoạt động bình thường, nguyên vẹn)" },
+                      { value: "Hao mòn nhẹ", label: "Hao mòn nhẹ (Trầy xước nhỏ, vẫn sử dụng tốt)" },
+                      { value: "Hư hỏng", label: "Hư hỏng (Cần chuyển sang bảo trì / sửa chữa)" },
+                    ]}
+                  />
+                </Form.Item>
 
-            <Form.Item
-              name="ghiChuTra"
-              label="Ghi chú chi tiết hiện trạng"
-              rules={[{ max: 255, message: "Ghi chú không vượt quá 255 ký tự!" }]}
-            >
-              <Input.TextArea
-                rows={3}
-                placeholder="VD: Trầy xước nhỏ ở vỏ máy / Hoàn trả đầy đủ dây cáp..."
-              />
-            </Form.Item>
+                <Form.Item
+                  name="ghiChuTra"
+                  label="Ghi chú chi tiết hiện trạng"
+                  rules={[{ max: 255, message: "Ghi chú không vượt quá 255 ký tự!" }]}
+                >
+                  <Input.TextArea
+                    rows={3}
+                    placeholder="VD: Trầy xước nhỏ ở vỏ máy / Hoàn trả đầy đủ dây cáp..."
+                  />
+                </Form.Item>
+              </>
+            )}
           </Form>
         )}
       </Modal>
@@ -875,7 +885,7 @@ export default function BorrowPage() {
         okText="Xuất báo cáo (.CSV)"
         cancelText="Hủy"
       >
-        <p style={{ marginBottom: 16, color: "#475569", fontSize: 13.5 }}>
+        <p style={{ marginBottom: 16, color: "var(--text-secondary)", fontSize: 13.5 }}>
           Chọn khoảng thời gian cần thống kê để xuất danh sách các phiếu mượn trả thiết bị:
         </p>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>

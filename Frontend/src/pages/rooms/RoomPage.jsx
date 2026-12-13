@@ -14,8 +14,10 @@ import {
 import roomApi from "../../api/roomApi";
 import deviceApi from "../../api/deviceApi";
 import StatusBadge from "../../components/common/StatusBadge";
+import { useVersion } from "../../context/VersionContext";
 
 export default function RoomPage() {
+  const { versionNum } = useVersion();
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const isAdmin = user?.role?.toUpperCase() === "ADMIN";
 
@@ -141,7 +143,7 @@ export default function RoomPage() {
 
       <div className="stats-grid-4">
         <div className="stat-card">
-          <div className="stat-icon" style={{ background: "#eef2ff", color: "#4f46e5" }}>
+          <div className="stat-icon" style={{ background: "var(--primary-light)", color: "#4f46e5" }}>
             <BankOutlined />
           </div>
           <div className="stat-value">{rooms.length}</div>
@@ -171,31 +173,33 @@ export default function RoomPage() {
       </div>
 
       <div className="table-card">
-        <div className="table-toolbar">
-          <div className="table-toolbar-left">
-            <div className="search-box" style={{ minWidth: 300 }}>
-              <SearchOutlined style={{ color: "var(--text-muted)" }} />
-              <input
-                placeholder="Tìm kiếm theo mã phòng, tên phòng, vị trí..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
+        {versionNum >= 2 && (
+          <div className="table-toolbar">
+            <div className="table-toolbar-left">
+              <div className="search-box" style={{ minWidth: 300 }}>
+                <SearchOutlined style={{ color: "var(--text-muted)" }} />
+                <input
+                  placeholder="Tìm kiếm theo mã phòng, tên phòng, vị trí..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+
+              <Select
+                value={statusFilter}
+                onChange={setStatusFilter}
+                style={{ width: 180 }}
+                size="large"
+                options={[
+                  { value: "ALL", label: "Tất cả trạng thái" },
+                  { value: "ACTIVE", label: "Đang sử dụng" },
+                  { value: "MAINTENANCE", label: "Đang bảo trì" },
+                  { value: "INACTIVE", label: "Ngưng sử dụng" },
+                ]}
               />
             </div>
-
-            <Select
-              value={statusFilter}
-              onChange={setStatusFilter}
-              style={{ width: 180 }}
-              size="large"
-              options={[
-                { value: "ALL", label: "Tất cả trạng thái" },
-                { value: "ACTIVE", label: "Đang sử dụng" },
-                { value: "MAINTENANCE", label: "Đang bảo trì" },
-                { value: "INACTIVE", label: "Ngưng sử dụng" },
-              ]}
-            />
           </div>
-        </div>
+        )}
 
         <table className="data-table">
           <thead>
@@ -240,7 +244,7 @@ export default function RoomPage() {
                     </td>
                     <td>{r.viTri || "—"}</td>
                     <td>
-                      <span style={{ fontWeight: 600, color: "#0f172a" }}>{r.sucChua}</span> chỗ
+                      <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{r.sucChua}</span> chỗ
                     </td>
                     <td>
                       <Button
@@ -259,13 +263,15 @@ export default function RoomPage() {
                       <div className="action-btns">
                         {isAdmin && (
                           <>
-                            <button
-                              className="action-btn"
-                              title="Chỉnh sửa phòng học"
-                              onClick={() => openEdit(r)}
-                            >
-                              <EditOutlined />
-                            </button>
+                            {versionNum >= 2 && (
+                              <button
+                                className="action-btn"
+                                title="Chỉnh sửa phòng học"
+                                onClick={() => openEdit(r)}
+                              >
+                                <EditOutlined />
+                              </button>
+                            )}
                             <Popconfirm
                               title="Xác nhận xóa phòng học này?"
                               onConfirm={() => handleDelete(r.id)}
@@ -405,7 +411,7 @@ export default function RoomPage() {
                     <td style={{ fontWeight: 600, color: "var(--primary)" }}>
                       {d.maThietBi || `TB${String(d.id).padStart(3, "0")}`}
                     </td>
-                    <td style={{ fontWeight: 500, color: "#0f172a" }}>{d.name}</td>
+                    <td style={{ fontWeight: 500, color: "var(--text-primary)" }}>{d.name}</td>
                     <td>{d.type}</td>
                     <td>
                       <StatusBadge status={d.status} />

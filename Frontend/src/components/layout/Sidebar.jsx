@@ -1,4 +1,4 @@
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
   DashboardOutlined,
   BankOutlined,
@@ -11,49 +11,54 @@ import {
   LogoutOutlined,
 } from "@ant-design/icons";
 import { message } from "antd";
+import { useVersion } from "../../context/VersionContext";
 
 export default function Sidebar() {
-  const location = useLocation();
   const navigate = useNavigate();
+  const { versionNum, toPath, subPath } = useVersion();
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const userRole = user?.role?.toUpperCase() || "STAFF";
 
   const mainMenu = [
-    { path: "/", label: "Tổng quan & Thống kê", icon: <DashboardOutlined /> },
+    { path: "/", label: "Tổng quan & Thống kê", icon: <DashboardOutlined />, minVer: 3 },
     {
       path: "/rooms",
       label: userRole === "ADMIN" ? "Quản lý phòng học" : "Tra cứu phòng học",
       icon: <BankOutlined />,
+      minVer: 1,
     },
     {
       path: "/devices",
       label: userRole === "ADMIN" ? "Quản lý thiết bị" : "Danh mục thiết bị",
       icon: <DesktopOutlined />,
+      minVer: 1,
     },
     {
       path: "/borrows",
       label: userRole === "ADMIN" ? "Mượn & Trả thiết bị" : "Đăng ký mượn thiết bị",
       icon: <SwapOutlined />,
+      minVer: 1,
     },
     {
       path: "/maintenance",
       label: userRole === "ADMIN" ? "Bảo trì & Báo lỗi" : "Báo lỗi thiết bị",
       icon: <ToolOutlined />,
+      minVer: 2,
     },
-  ];
+  ].filter((item) => versionNum >= item.minVer);
 
   const systemMenu = [
-    { path: "/employees", label: "Tài khoản người dùng", icon: <TeamOutlined />, adminOnly: true },
-    { path: "/activity-logs", label: "Lịch sử thao tác", icon: <HistoryOutlined />, adminOnly: true },
-    { path: "/profile", label: "Hồ sơ cá nhân", icon: <IdcardOutlined /> },
-  ];
+    { path: "/employees", label: "Tài khoản người dùng", icon: <TeamOutlined />, adminOnly: true, minVer: 2 },
+    { path: "/activity-logs", label: "Lịch sử thao tác", icon: <HistoryOutlined />, adminOnly: true, minVer: 2 },
+    { path: "/profile", label: "Hồ sơ cá nhân", icon: <IdcardOutlined />, minVer: 2 },
+  ].filter((item) => versionNum >= item.minVer);
 
   const handleLogout = () => {
     document.documentElement.setAttribute("data-theme", "light");
     localStorage.setItem("theme", "light");
     localStorage.removeItem("user");
     message.success("Đã đăng xuất khỏi hệ thống");
-    navigate("/login");
+    navigate(toPath("/login"));
   };
 
   return (
@@ -89,8 +94,8 @@ export default function Sidebar() {
         {mainMenu.map((item) => (
           <NavLink
             key={item.path}
-            to={item.path}
-            className={`nav-item ${location.pathname === item.path ? "active" : ""}`}
+            to={toPath(item.path)}
+            className={`nav-item ${subPath === item.path ? "active" : ""}`}
           >
             <span className="nav-icon">{item.icon}</span>
             <span>{item.label}</span>
@@ -105,8 +110,8 @@ export default function Sidebar() {
           .map((item) => (
             <NavLink
               key={item.path}
-              to={item.path}
-              className={`nav-item ${location.pathname === item.path ? "active" : ""}`}
+              to={toPath(item.path)}
+              className={`nav-item ${subPath === item.path ? "active" : ""}`}
             >
               <span className="nav-icon">{item.icon}</span>
               <span>{item.label}</span>

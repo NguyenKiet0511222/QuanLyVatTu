@@ -219,11 +219,11 @@ export default function EmployeePage() {
                     </div>
                   </td>
                   <td>
-                    <div style={{ fontSize: 13, color: "#0f172a" }}>
+                    <div style={{ fontSize: 13, color: "var(--text-primary)" }}>
                       <MailOutlined style={{ marginRight: 6, color: "#4f46e5" }} />
                       {e.email || `${e.tenDangNhap || "user"}@uni.edu.vn`}
                     </div>
-                    <div style={{ fontSize: 12.5, color: "#475569", marginTop: 2 }}>
+                    <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 2 }}>
                       <PhoneOutlined style={{ marginRight: 6, color: "#10b981" }} />
                       {e.soDienThoai || "0912345678"}
                       {e.diaChi ? ` • ${e.diaChi}` : ""}

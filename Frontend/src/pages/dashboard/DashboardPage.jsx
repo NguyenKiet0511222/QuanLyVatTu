@@ -15,9 +15,11 @@ import deviceApi from "../../api/deviceApi";
 import borrowApi from "../../api/borrowApi";
 import roomApi from "../../api/roomApi";
 import StatusBadge from "../../components/common/StatusBadge";
+import { useVersion } from "../../context/VersionContext";
 
 export default function DashboardPage() {
   const navigate = useNavigate();
+  const { toPath } = useVersion();
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const userRole = user?.role?.toUpperCase() || "STAFF";
 
@@ -99,7 +101,7 @@ export default function DashboardPage() {
       title: "Đã thanh lý",
       value: liquidatedCount,
       icon: <StopOutlined />,
-      color: "#64748b",
+      color: "var(--text-muted)",
       bg: "#f1f5f9",
       filter: "LIQUIDATED",
     },
@@ -234,7 +236,7 @@ export default function DashboardPage() {
           <Button
             icon={<BankOutlined />}
             size="large"
-            onClick={() => navigate("/rooms")}
+            onClick={() => navigate(toPath("/rooms"))}
             style={{ borderRadius: 10 }}
           >
             {rooms.length} Phòng học
@@ -243,7 +245,7 @@ export default function DashboardPage() {
             type="primary"
             size="large"
             icon={<SwapOutlined />}
-            onClick={() => navigate("/borrows")}
+            onClick={() => navigate(toPath("/borrows"))}
             style={{ borderRadius: 10, fontWeight: 600 }}
           >
             Quản lý Mượn / Trả
@@ -412,7 +414,7 @@ export default function DashboardPage() {
                       x={105 + barWidth + 10}
                       y={y + 11}
                       className="chart-axis-text"
-                      style={{ fill: "#0f172a", fontWeight: 700 }}
+                      style={{ fill: "var(--text-primary)", fontWeight: 700 }}
                     >
                       {r.count} thiết bị
                     </text>
@@ -441,7 +443,7 @@ export default function DashboardPage() {
             <Button
               type="link"
               icon={<ArrowRightOutlined />}
-              onClick={() => navigate("/borrows")}
+              onClick={() => navigate(toPath("/borrows"))}
             >
               Xem tất cả
             </Button>
@@ -524,10 +526,10 @@ export default function DashboardPage() {
                 style={{
                   padding: "12px 14px",
                   borderRadius: 10,
-                  background: "#f8fafc",
-                  border: "1px solid #e2e8f0",
+                  background: "var(--bg-input)",
+                  border: "1px solid var(--border)",
                   fontSize: 13,
-                  color: "#475569",
+                  color: "var(--text-secondary)",
                 }}
               >
                 Số phiếu mượn trả trong khoảng đã chọn:{" "}

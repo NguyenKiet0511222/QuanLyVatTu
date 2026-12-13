@@ -15,9 +15,11 @@ import {
   MoonOutlined,
 } from "@ant-design/icons";
 import notificationApi from "../../api/notificationApi";
+import { useVersion } from "../../context/VersionContext";
 
 export default function Header() {
   const navigate = useNavigate();
+  const { versionNum, toPath } = useVersion();
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const userRole = user?.role?.toUpperCase() || "STAFF";
 
@@ -32,10 +34,11 @@ export default function Header() {
   }, [darkMode]);
 
   useEffect(() => {
+    if (versionNum < 2) return;
     fetchNotifications();
     const timer = setInterval(fetchNotifications, 15000);
     return () => clearInterval(timer);
-  }, []);
+  }, [versionNum]);
 
   const fetchNotifications = async () => {
     try {
@@ -58,11 +61,11 @@ export default function Header() {
       }
       setNotifOpen(false);
       if (notif.loai === "INCIDENT") {
-        navigate("/maintenance");
+        navigate(toPath("/maintenance"));
       } else if (notif.loai === "BORROW") {
-        navigate("/borrows");
+        navigate(toPath("/borrows"));
       } else {
-        navigate("/devices");
+        navigate(toPath("/devices"));
       }
     } catch (err) {
       console.error(err);
@@ -84,30 +87,34 @@ export default function Header() {
     localStorage.setItem("theme", "light");
     localStorage.removeItem("user");
     message.success("Đã đăng xuất");
-    navigate("/login");
+    navigate(toPath("/login"));
   };
 
 
   const handleQuickSearchKey = (e) => {
     if (e.key === "Enter" && quickSearch.trim()) {
-      navigate(`/devices?q=${encodeURIComponent(quickSearch.trim())}`);
+      navigate(`${toPath("/devices")}?q=${encodeURIComponent(quickSearch.trim())}`);
     }
   };
 
   const userMenuItems = [
-    {
-      key: "profile",
-      label: "Thông tin cá nhân",
-      icon: <UserOutlined />,
-      onClick: () => navigate("/profile"),
-    },
-    ...(userRole === "ADMIN"
+    ...(versionNum >= 2
+      ? [
+          {
+            key: "profile",
+            label: "Thông tin cá nhân",
+            icon: <UserOutlined />,
+            onClick: () => navigate(toPath("/profile")),
+          },
+        ]
+      : []),
+    ...(versionNum >= 2 && userRole === "ADMIN"
       ? [
           {
             key: "logs",
             label: "Nhật ký hoạt động",
             icon: <HistoryOutlined />,
-            onClick: () => navigate("/activity-logs"),
+            onClick: () => navigate(toPath("/activity-logs")),
           },
         ]
       : []),
@@ -129,11 +136,11 @@ export default function Header() {
           justifyContent: "space-between",
           alignItems: "center",
           paddingBottom: 10,
-          borderBottom: "1px solid #e2e8f0",
+          borderBottom: "1px solid var(--border)",
           marginBottom: 8,
         }}
       >
-        <span style={{ fontWeight: 700, fontSize: 14, color: "#0f172a" }}>
+        <span style={{ fontWeight: 700, fontSize: 14, color: "var(--text-primary)" }}>
           Thông báo hệ thống ({unreadCount} chưa đọc)
         </span>
         {unreadCount > 0 && (
@@ -156,8 +163,8 @@ export default function Header() {
                 borderRadius: 10,
                 marginBottom: 6,
                 cursor: "pointer",
-                background: n.daDoc ? "#ffffff" : "#eef2ff",
-                border: n.daDoc ? "1px solid #f1f5f9" : "1px solid #c7d2fe",
+                background: n.daDoc ? "var(--bg-card)" : "var(--primary-light)",
+                border: n.daDoc ? "1px solid var(--border)" : "1px solid var(--primary)",
                 transition: "all 0.2s",
               }}
             >
@@ -176,7 +183,7 @@ export default function Header() {
                     style={{
                       fontSize: 13,
                       fontWeight: n.daDoc ? 400 : 600,
-                      color: "#0f172a",
+                      color: "var(--text-primary)",
                       lineHeight: 1.4,
                     }}
                   >
@@ -189,7 +196,7 @@ export default function Header() {
                       alignItems: "center",
                       marginTop: 6,
                       fontSize: 11.5,
-                      color: "#64748b",
+                      color: "var(--text-muted)",
                     }}
                   >
                     <span>
@@ -210,16 +217,20 @@ export default function Header() {
 
   return (
     <header className="app-header">
-      <div className="header-search">
-        <SearchOutlined style={{ color: "var(--text-muted)", fontSize: 15 }} />
-        <input
-          type="text"
-          value={quickSearch}
-          onChange={(e) => setQuickSearch(e.target.value)}
-          onKeyDown={handleQuickSearchKey}
-          placeholder="Nhập tên/mã thiết bị và nhấn Enter để tra cứu nhanh..."
-        />
-      </div>
+      {versionNum >= 2 ? (
+        <div className="header-search">
+          <SearchOutlined style={{ color: "var(--text-muted)", fontSize: 15 }} />
+          <input
+            type="text"
+            value={quickSearch}
+            onChange={(e) => setQuickSearch(e.target.value)}
+            onKeyDown={handleQuickSearchKey}
+            placeholder="Nhập tên/mã thiết bị và nhấn Enter để tra cứu nhanh..."
+          />
+        </div>
+      ) : (
+        <div />
+      )}
 
       <div className="header-actions">
         <button
@@ -230,19 +241,21 @@ export default function Header() {
           {darkMode ? <SunOutlined /> : <MoonOutlined />}
         </button>
 
-        <Popover
-          content={notifContent}
-          trigger="click"
-          open={notifOpen}
-          onOpenChange={setNotifOpen}
-          placement="bottomRight"
-        >
-          <Badge count={unreadCount} size="small" offset={[-4, 4]}>
-            <button className="header-btn" title="Thông báo sự cố & hệ thống">
-              <BellOutlined />
-            </button>
-          </Badge>
-        </Popover>
+        {versionNum >= 2 && (
+          <Popover
+            content={notifContent}
+            trigger="click"
+            open={notifOpen}
+            onOpenChange={setNotifOpen}
+            placement="bottomRight"
+          >
+            <Badge count={unreadCount} size="small" offset={[-4, 4]}>
+              <button className="header-btn" title="Thông báo sự cố & hệ thống">
+                <BellOutlined />
+              </button>
+            </Badge>
+          </Popover>
+        )}
 
         <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" arrow>
           <div

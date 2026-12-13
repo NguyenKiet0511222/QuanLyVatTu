@@ -68,10 +68,10 @@ export default function ProfilePage() {
               boxShadow: "0 8px 20px rgba(79, 70, 229, 0.3)",
             }}
           />
-          <h2 style={{ fontSize: 19, fontWeight: 700, color: "#0f172a", marginBottom: 4 }}>
+          <h2 style={{ fontSize: 19, fontWeight: 700, color: "var(--text-primary)", marginBottom: 4 }}>
             {user.hoTen || user.tenDangNhap}
           </h2>
-          <p style={{ color: "#64748b", fontSize: 13, marginBottom: 12 }}>
+          <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 12 }}>
             @{user.tenDangNhap}
           </p>
           <Tag
@@ -86,19 +86,19 @@ export default function ProfilePage() {
 
           <div style={{ textAlign: "left", fontSize: 13.5, display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ color: "#64748b" }}>Email:</span>
-              <span style={{ fontWeight: 600, color: "#0f172a" }}>{user.email || "Chưa cập nhật"}</span>
+              <span style={{ color: "var(--text-muted)" }}>Email:</span>
+              <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{user.email || "Chưa cập nhật"}</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ color: "#64748b" }}>Số điện thoại:</span>
-              <span style={{ fontWeight: 600, color: "#0f172a" }}>{user.soDienThoai || "Chưa cập nhật"}</span>
+              <span style={{ color: "var(--text-muted)" }}>Số điện thoại:</span>
+              <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{user.soDienThoai || "Chưa cập nhật"}</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ color: "#64748b" }}>Địa chỉ:</span>
-              <span style={{ fontWeight: 600, color: "#0f172a" }}>{user.diaChi || "Chưa cập nhật"}</span>
+              <span style={{ color: "var(--text-muted)" }}>Địa chỉ:</span>
+              <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>{user.diaChi || "Chưa cập nhật"}</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span style={{ color: "#64748b" }}>Trạng thái:</span>
+              <span style={{ color: "var(--text-muted)" }}>Trạng thái:</span>
               <Tag color="success" style={{ margin: 0 }}>Đang hoạt động</Tag>
             </div>
           </div>

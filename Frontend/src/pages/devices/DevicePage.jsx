@@ -26,8 +26,10 @@ import {
 import StatusBadge from "../../components/common/StatusBadge";
 import deviceApi from "../../api/deviceApi";
 import roomApi from "../../api/roomApi";
+import { useVersion } from "../../context/VersionContext";
 
 export default function DevicePage() {
+  const { versionNum } = useVersion();
   const [searchParams] = useSearchParams();
   const user = JSON.parse(localStorage.getItem("user") || "{}");
   const isAdmin = user?.role?.toUpperCase() === "ADMIN";
@@ -223,7 +225,7 @@ export default function DevicePage() {
           onClick={() => setStatusFilter("ALL")}
           style={{ cursor: "pointer" }}
         >
-          <div className="stat-icon" style={{ background: "#eef2ff", color: "#4f46e5" }}>
+          <div className="stat-icon" style={{ background: "var(--primary-light)", color: "#4f46e5" }}>
             <DesktopOutlined />
           </div>
           <div className="stat-value">{devices.length}</div>
@@ -262,87 +264,91 @@ export default function DevicePage() {
           <div className="stat-value">{countMaint}</div>
           <div className="stat-label">Đang bảo trì / Hỏng</div>
         </div>
-        <div
-          className="stat-card"
-          onClick={() => setStatusFilter("LIQUIDATED")}
-          style={{ cursor: "pointer" }}
-        >
-          <div className="stat-icon" style={{ background: "#f1f5f9", color: "#64748b" }}>
-            <StopOutlined />
+        {versionNum >= 3 && (
+          <div
+            className="stat-card"
+            onClick={() => setStatusFilter("LIQUIDATED")}
+            style={{ cursor: "pointer" }}
+          >
+            <div className="stat-icon" style={{ background: "#f1f5f9", color: "var(--text-muted)" }}>
+              <StopOutlined />
+            </div>
+            <div className="stat-value">{countLiquidated}</div>
+            <div className="stat-label">Đã thanh lý</div>
           </div>
-          <div className="stat-value">{countLiquidated}</div>
-          <div className="stat-label">Đã thanh lý</div>
-        </div>
+        )}
       </div>
 
       {/* Bảng dữ liệu & Bộ lọc tìm kiếm (US7.3) */}
       <div className="table-card">
-        <div className="table-toolbar">
-          <div className="table-toolbar-left">
-            <div className="search-box" style={{ minWidth: 280 }}>
-              <SearchOutlined style={{ color: "var(--text-muted)" }} />
-              <input
-                placeholder="Tìm theo mã TB, tên thiết bị..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
+        {versionNum >= 2 && (
+          <div className="table-toolbar">
+            <div className="table-toolbar-left">
+              <div className="search-box" style={{ minWidth: 280 }}>
+                <SearchOutlined style={{ color: "var(--text-muted)" }} />
+                <input
+                  placeholder="Tìm theo mã TB, tên thiết bị..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+
+              <Select
+                value={statusFilter}
+                onChange={setStatusFilter}
+                style={{ width: 180 }}
+                size="large"
+                options={[
+                  { value: "ALL", label: "Tất cả tình trạng" },
+                  { value: "GOOD", label: "Sẵn sàng" },
+                  { value: "BORROWED", label: "Đang được mượn" },
+                  { value: "MAINTENANCE", label: "Đang bảo trì" },
+                  { value: "BROKEN", label: "Hỏng" },
+                  { value: "LIQUIDATED", label: "Đã thanh lý" },
+                ]}
               />
+
+              <Select
+                value={roomFilter}
+                onChange={setRoomFilter}
+                style={{ width: 165 }}
+                size="large"
+                options={[
+                  { value: "ALL", label: "Tất cả phòng học" },
+                  ...rooms.map((r) => ({
+                    value: r.maPhong,
+                    label: `Phòng ${r.maPhong}`,
+                  })),
+                ]}
+              />
+
+              <Select
+                value={typeFilter}
+                onChange={setTypeFilter}
+                style={{ width: 165 }}
+                size="large"
+                options={[
+                  { value: "ALL", label: "Tất cả loại TB" },
+                  ...uniqueTypes.map((t) => ({ value: t, label: t })),
+                ]}
+              />
+
+              {(search || statusFilter !== "ALL" || roomFilter !== "ALL" || typeFilter !== "ALL") && (
+                <Button
+                  icon={<ReloadOutlined />}
+                  onClick={() => {
+                    setSearch("");
+                    setStatusFilter("ALL");
+                    setRoomFilter("ALL");
+                    setTypeFilter("ALL");
+                  }}
+                >
+                  Đặt lại
+                </Button>
+              )}
             </div>
-
-            <Select
-              value={statusFilter}
-              onChange={setStatusFilter}
-              style={{ width: 180 }}
-              size="large"
-              options={[
-                { value: "ALL", label: "Tất cả tình trạng" },
-                { value: "GOOD", label: "Sẵn sàng" },
-                { value: "BORROWED", label: "Đang được mượn" },
-                { value: "MAINTENANCE", label: "Đang bảo trì" },
-                { value: "BROKEN", label: "Hỏng" },
-                { value: "LIQUIDATED", label: "Đã thanh lý" },
-              ]}
-            />
-
-            <Select
-              value={roomFilter}
-              onChange={setRoomFilter}
-              style={{ width: 165 }}
-              size="large"
-              options={[
-                { value: "ALL", label: "Tất cả phòng học" },
-                ...rooms.map((r) => ({
-                  value: r.maPhong,
-                  label: `Phòng ${r.maPhong}`,
-                })),
-              ]}
-            />
-
-            <Select
-              value={typeFilter}
-              onChange={setTypeFilter}
-              style={{ width: 165 }}
-              size="large"
-              options={[
-                { value: "ALL", label: "Tất cả loại TB" },
-                ...uniqueTypes.map((t) => ({ value: t, label: t })),
-              ]}
-            />
-
-            {(search || statusFilter !== "ALL" || roomFilter !== "ALL" || typeFilter !== "ALL") && (
-              <Button
-                icon={<ReloadOutlined />}
-                onClick={() => {
-                  setSearch("");
-                  setStatusFilter("ALL");
-                  setRoomFilter("ALL");
-                  setTypeFilter("ALL");
-                }}
-              >
-                Đặt lại
-              </Button>
-            )}
           </div>
-        </div>
+        )}
 
         <table className="data-table">
           <thead>
@@ -379,7 +385,7 @@ export default function DevicePage() {
                           fontFamily: "monospace",
                           fontWeight: 700,
                           color: "var(--primary)",
-                          background: "#eef2ff",
+                          background: "var(--primary-light)",
                           padding: "3px 8px",
                           borderRadius: 6,
                         }}
@@ -411,14 +417,16 @@ export default function DevicePage() {
                     </td>
                     <td>
                       <div className="action-btns">
-                        <Tooltip title="Chỉnh sửa thiết bị">
-                          <button className="action-btn" onClick={() => openEdit(d)}>
-                            <EditOutlined />
-                          </button>
-                        </Tooltip>
+                        {versionNum >= 2 && (
+                          <Tooltip title="Chỉnh sửa thiết bị">
+                            <button className="action-btn" onClick={() => openEdit(d)}>
+                              <EditOutlined />
+                            </button>
+                          </Tooltip>
+                        )}
 
-                        {isAdmin && d.status !== "LIQUIDATED" && (
-                          <Tooltip title="Thanh lý thiết bị (US7.4)">
+                        {versionNum >= 3 && isAdmin && d.status !== "LIQUIDATED" && (
+                          <Tooltip title="Thanh lý thiết bị">
                             <button
                               className="action-btn"
                               style={{ color: "#d97706", borderColor: "#fde68a" }}
@@ -576,7 +584,7 @@ export default function DevicePage() {
       >
         {liquidateTarget && (
           <div style={{ marginTop: 12 }}>
-            <p style={{ marginBottom: 12, fontSize: 14, color: "#0f172a" }}>
+            <p style={{ marginBottom: 12, fontSize: 14, color: "var(--text-primary)" }}>
               Bạn có chắc chắn muốn thanh lý thiết bị{" "}
               <b>
                 {liquidateTarget.name} (

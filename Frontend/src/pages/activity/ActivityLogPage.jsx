@@ -110,7 +110,7 @@ export default function ActivityLogPage() {
             />
 
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: 13, color: "#475569", fontWeight: 500 }}>Từ ngày:</span>
+              <span style={{ fontSize: 13, color: "var(--text-secondary)", fontWeight: 500 }}>Từ ngày:</span>
               <Input
                 type="date"
                 size="large"
@@ -121,7 +121,7 @@ export default function ActivityLogPage() {
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: 13, color: "#475569", fontWeight: 500 }}>Đến ngày:</span>
+              <span style={{ fontSize: 13, color: "var(--text-secondary)", fontWeight: 500 }}>Đến ngày:</span>
               <Input
                 type="date"
                 size="large"
@@ -180,7 +180,7 @@ export default function ActivityLogPage() {
                 <tr key={log.id || index}>
                   <td>{index + 1}</td>
                   <td>
-                    <span style={{ fontWeight: 600, color: "#0f172a" }}>
+                    <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>
                       <UserOutlined style={{ marginRight: 6, color: "var(--primary)" }} />
                       {log.nguoiThucHien || "Hệ thống"}
                     </span>
@@ -195,8 +195,8 @@ export default function ActivityLogPage() {
                       {log.thaoTac}
                     </Tag>
                   </td>
-                  <td style={{ fontWeight: 500, color: "#0f172a" }}>{log.doiTuong}</td>
-                  <td style={{ color: "#475569" }}>{log.chiTiet || "—"}</td>
+                  <td style={{ fontWeight: 500, color: "var(--text-primary)" }}>{log.doiTuong}</td>
+                  <td style={{ color: "var(--text-secondary)" }}>{log.chiTiet || "—"}</td>
                   <td style={{ whiteSpace: "nowrap", fontSize: 13 }}>
                     {log.thoiGian
                       ? new Date(log.thoiGian).toLocaleString("vi-VN")
